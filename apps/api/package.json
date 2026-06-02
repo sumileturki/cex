@@ -10,6 +10,9 @@
     "typescript": "^5",
     "db": "*"
   },
+  "scripts": {
+    "dev": "bun index.ts"
+  },
   "dependencies": {
     "@types/bcrypt": "^6.0.0",
     "@types/cookie-parser": "^1.4.10",

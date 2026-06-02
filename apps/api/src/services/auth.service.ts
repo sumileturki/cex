@@ -1,6 +1,5 @@
 import { prisma } from "db";
 import bcrypt from "bcrypt";
-import type { tryCatch } from "bullmq";
 
 interface RegisterInput {
   name: string;
@@ -25,12 +24,25 @@ export const register = async (user: RegisterInput) => {
 
   const hashedPassword = await bcrypt.hash(user.password, 10);
 
-  const newUser = await prisma.user.create({
-    data: {
-      name: user.name,
-      email: user.email,
-      password: hashedPassword,
-    },
+  const newUser = await prisma.$transaction(async (tx) => {
+    const createdUser = await tx.user.create({
+      data: {
+        name: user.name,
+        email: user.email,
+        password: hashedPassword,
+      },
+    });
+
+    await tx.balance.create({
+      data: {
+        userId: createdUser.id,
+        asset: "USD",
+        available: 500,
+        locked: 0,
+      },
+    });
+
+    return createdUser;
   });
 
   return {
@@ -45,6 +57,10 @@ export const login = async (user: LoginInput) => {
     where: {
       email: user.email,
     },
+    include:{
+      balances:true
+    }
+    
   });
 
   if (!existingUser) {
@@ -64,5 +80,7 @@ export const login = async (user: LoginInput) => {
     id: existingUser.id,
     name: existingUser.name,
     email: existingUser.email,
+     balances: existingUser.balances,
+    
   };
 };
