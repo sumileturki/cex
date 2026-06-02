@@ -43,3 +43,45 @@ export const depositUserBalance = async (
   return balance;
 
 };
+
+export const lockBalance = async (
+  userId: string,
+  asset: string,
+  amount: number,
+) => {
+  return prisma.$transaction(async (tx) => {
+    const balance = await tx.balance.findUnique({
+      where: {
+        userId_asset: {
+          userId,
+          asset,
+        },
+      },
+    });
+
+    if (!balance) {
+      throw new Error(`Balance not found for asset ${asset}`);
+    }
+
+    if (balance.available < amount) {
+      throw new Error(`Insufficient balance. Required: ${amount} ${asset}`);
+    }
+
+    return tx.balance.update({
+      where: {
+        userId_asset: {
+          userId,
+          asset,
+        },
+      },
+      data: {
+        available: {
+          decrement: amount,
+        },
+        locked: {
+          increment: amount,
+        },
+      },
+    });
+  });
+};

@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { createOrder } from "../services/order.service";
+import { randomUUID } from "crypto";
 
 export const addOrder = async (req: Request, res: Response) => {
   try {
@@ -23,6 +24,7 @@ export const addOrder = async (req: Request, res: Response) => {
 
     const result =
       await createOrder({
+        orderId:randomUUID(),
         userId,
         market,
         side,
@@ -36,5 +38,10 @@ export const addOrder = async (req: Request, res: Response) => {
       ...result
     });
 
-  } catch (error) {}
+  } catch (error: any) {
+    return res.status(400).json({
+      success: false,
+      message: error.message || "Failed to create order",
+    });
+  }
 };
