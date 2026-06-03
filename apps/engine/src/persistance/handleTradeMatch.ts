@@ -24,7 +24,7 @@ export async function handleTradeMatch(params: {
   }
 
   return prisma.$transaction(async (tx) => {
-    // 1. Create the trade record
+
     await tx.trade.create({
       data: {
         buyerId: params.buyerId,
@@ -35,7 +35,7 @@ export async function handleTradeMatch(params: {
       },
     });
 
-    // 2. Settle the balances between buyer and seller
+
     await settleTrade(
       params.buyerId,
       params.sellerId,
@@ -46,7 +46,7 @@ export async function handleTradeMatch(params: {
       tx
     );
 
-    // 3. Update the buyer's order record
+
     await updateOrder(
       params.buyerOrderId,
       params.buyerRemaining,
@@ -54,7 +54,6 @@ export async function handleTradeMatch(params: {
       tx
     );
 
-    // 4. Update the seller's order record
     await updateOrder(
       params.sellerOrderId,
       params.sellerRemaining,

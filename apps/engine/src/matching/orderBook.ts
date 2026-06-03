@@ -1,18 +1,11 @@
 export type Order = {
   orderId: string;
-
   userId: string;
-
   market: string;
-
   side: "BUY" | "SELL";
-
   type: "LIMIT" | "MARKET";
-
   price?: number;
-
   quantity: number;
-
   remaining: number;
 
   status:

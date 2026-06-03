@@ -36,7 +36,6 @@ async function processBuy(book: OrderBook, order: Order) {
     const nextBuyerStatus = nextBuyerRemaining === 0 ? "FILLED" : "PARTIALLY_FILLED";
     const nextSellerStatus = nextSellerRemaining === 0 ? "FILLED" : "PARTIALLY_FILLED";
 
-    // Atomically persist the trade, settle balances, and update order records in DB
     await handleTradeMatch({
       buyerOrderId: order.orderId,
       sellerOrderId: bestAsk.orderId,
@@ -99,7 +98,6 @@ async function processSell(book: OrderBook, order: Order) {
     const nextBuyerStatus = nextBuyerRemaining === 0 ? "FILLED" : "PARTIALLY_FILLED";
     const nextSellerStatus = nextSellerRemaining === 0 ? "FILLED" : "PARTIALLY_FILLED";
 
-    // Atomically persist the trade, settle balances, and update order records in DB
     await handleTradeMatch({
       buyerOrderId: bestBid.orderId,
       sellerOrderId: order.orderId,
@@ -114,7 +112,6 @@ async function processSell(book: OrderBook, order: Order) {
       sellerStatus: nextSellerStatus,
     });
 
-    // Update in-memory state
     order.remaining = nextSellerRemaining;
     bestBid.remaining = nextBuyerRemaining;
     order.status = nextSellerStatus;
